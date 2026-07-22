@@ -67,6 +67,7 @@ a:hover{color:#013d8c;}
 @keyframes sol-badgeInY{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:none;}}
 @keyframes sol-badgeRing{0%{transform:scale(.85);opacity:.55;}70%{transform:scale(1.7);opacity:0;}100%{transform:scale(1.7);opacity:0;}}
 @keyframes sol-badgeBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+@keyframes sol-accIn{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:none;}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}html{scroll-behavior:auto;}}
 
 @media (max-width:915px){
@@ -122,6 +123,10 @@ a:hover{color:#013d8c;}
   .m-audPill{display:none !important;}
   .m-solGrid{grid-template-columns:minmax(0,1fr) !important; gap:44px !important;}
   .m-solGrid > div{min-width:0;}
+  #solDetail{display:none !important;}
+  .sol-row{padding:20px 4px !important;}
+  .sol-detail-inline{display:block; padding:4px 4px 26px; animation:sol-accIn .38s cubic-bezier(.2,.8,.3,1) both; transform-origin:top;}
+  .sol-row.active .sol-arrow{transform:rotate(90deg) !important;}
   [data-screen-label="Soluções"] > div > div > button{width:100% !important;}
   [data-screen-label="Quem Somos"] h2{font-size:28px !important;}
   .m-acc{flex-direction:column !important; height:auto !important;}
@@ -894,6 +899,7 @@ body.menu-open #menuBackdrop{display:block;}
     if (mob !== isMobile || phone !== isPhone) {
       isMobile = mob; isPhone = phone;
       if (typeof renderDepos === "function" && document.getElementById("depoGrid").childElementCount) renderDepos();
+      if (typeof renderSolucoes === "function" && document.getElementById("solList").childElementCount) renderSolucoes();
     }
   }
   window.addEventListener("resize", fitZoom);
@@ -1054,28 +1060,43 @@ body.menu-open #menuBackdrop{display:block;}
   var aud = "pj", sol = 0;
   var solToggle = document.getElementById("solToggle"), btnPj = document.getElementById("btnPj"), btnPf = document.getElementById("btnPf");
   function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
-  function renderSolucoes(){
-    var set = aud === "pj" ? pjGroups : pfServices;
-    var safe = Math.min(sol, set.length - 1);
-    var active = set[safe];
+  function solDetailHtml(active, set, safe){
     var ctaLabel = active.cta || (aud === "pj" ? "Solicitar diagnóstico da empresa" : "Analisar minha obra");
     var includesHtml = active.includes.map(function(it){
       return '<div style="display:flex; align-items:flex-start; gap:12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7bb4ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;"><path d="M20 6L9 17l-5-5"/></svg><span style="font-size:16px; line-height:1.45; color:#dbe6f7;">' + esc(it) + '</span></div>';
     }).join("");
-    document.getElementById("solDetail").innerHTML =
-      '<div style="font-size:14px; font-weight:600; letter-spacing:1px; color:#7bb4ff;">' + (aud === "pj" ? "Grupo" : "Serviço") + ' ' + active.num + ' de ' + String(set.length).padStart(2,"0") + '</div>' +
+    return '<div style="font-size:14px; font-weight:600; letter-spacing:1px; color:#7bb4ff;">' + (aud === "pj" ? "Grupo" : "Serviço") + ' ' + active.num + ' de ' + String(set.length).padStart(2,"0") + '</div>' +
       '<h3 style="margin:12px 0 14px; font-size:38px; line-height:1.1; font-weight:700; color:#fff; letter-spacing:-0.5px;">' + esc(active.title) + '</h3>' +
       '<p style="margin:0 0 26px; font-size:18px; line-height:1.5; font-weight:600; color:#cfe0ff;">' + esc(active.why) + '</p>' +
       '<div style="font-size:13px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#7bb4ff; margin-bottom:14px;">O que está incluído</div>' +
       '<div style="display:flex; flex-direction:column; gap:11px; margin-bottom:24px;">' + includesHtml + '</div>' +
       '<div style="padding:15px 18px; background:rgba(123,180,255,0.10); border-left:3px solid #7bb4ff; border-radius:0 10px 10px 0; margin-bottom:30px;"><span style="font-size:16px; line-height:1.55; color:#eaf2ff;"><strong style="color:#fff;">Resultado:</strong> ' + esc(active.benefit) + '</span></div>' +
       '<a href="' + waDefault + '" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:12px; background:#014daf; color:#fff; text-decoration:none; font-size:16px; font-weight:700; padding:15px 26px; border-radius:12px; box-shadow:0 14px 30px -10px rgba(1,77,175,0.7);">' + esc(ctaLabel) + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></a>';
-
-    document.getElementById("solList").innerHTML = set.map(function(g, i){
-      return '<button type="button" class="sol-row' + (i === safe ? ' active' : '') + '" data-i="' + i + '"><div class="sol-num">' + g.num + '</div><div style="flex:1; min-width:0;"><div class="sol-title">' + esc(g.title) + '</div><div class="sol-one">' + esc(g.why) + '</div></div><div class="sol-arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></div></button>';
-    }).join("");
+  }
+  function renderSolucoes(){
+    var set = aud === "pj" ? pjGroups : pfServices;
+    var safe = Math.min(sol, set.length - 1);
+    var active = set[safe];
+    if (!isMobile) {
+      document.getElementById("solDetail").innerHTML = solDetailHtml(active, set, safe);
+      document.getElementById("solList").innerHTML = set.map(function(g, i){
+        return '<button type="button" class="sol-row' + (i === safe ? ' active' : '') + '" data-i="' + i + '"><div class="sol-num">' + g.num + '</div><div style="flex:1; min-width:0;"><div class="sol-title">' + esc(g.title) + '</div><div class="sol-one">' + esc(g.why) + '</div></div><div class="sol-arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></div></button>';
+      }).join("");
+    } else {
+      document.getElementById("solDetail").innerHTML = "";
+      document.getElementById("solList").innerHTML = set.map(function(g, i){
+        var row = '<button type="button" class="sol-row' + (i === safe ? ' active' : '') + '" data-i="' + i + '"><div class="sol-num">' + g.num + '</div><div style="flex:1; min-width:0;"><div class="sol-title">' + esc(g.title) + '</div><div class="sol-one">' + esc(g.why) + '</div></div><div class="sol-arrow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></div></button>';
+        var inline = i === safe ? '<div class="sol-detail-inline">' + solDetailHtml(active, set, safe) + '</div>' : '';
+        return row + inline;
+      }).join("");
+    }
     document.querySelectorAll("#solList .sol-row").forEach(function(btn){
-      btn.addEventListener("click", function(){ sol = parseInt(btn.dataset.i, 10); renderSolucoes(); });
+      btn.addEventListener("click", function(){
+        var wasActive = btn.classList.contains("active");
+        sol = parseInt(btn.dataset.i, 10);
+        renderSolucoes();
+        if (isMobile && !wasActive) { btn.scrollIntoView({ block: "start" }); }
+      });
     });
   }
   btnPj.addEventListener("click", function(){ aud = "pj"; sol = 0; solToggle.classList.remove("pf"); btnPj.classList.add("active"); btnPf.classList.remove("active"); renderSolucoes(); });
