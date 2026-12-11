@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /portal
+Disallow: /simulador/api/
 
 Sitemap: https://suaobralegal.com/sitemap.xml

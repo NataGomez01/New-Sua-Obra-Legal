@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/simulador", "destination": "https://simulador-origem.suaobralegal.com/simulador" },
+    { "source": "/simulador/:path*", "destination": "https://simulador-origem.suaobralegal.com/simulador/:path*" },
+    { "source": "/portal", "destination": "https://simulador-origem.suaobralegal.com/portal" },
+    { "source": "/portal/:path*", "destination": "https://simulador-origem.suaobralegal.com/portal/:path*" }
+  ]
+}
